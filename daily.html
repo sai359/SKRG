@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Daily · SKRG</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080C14;--s1:#0F1420;--s2:#161D2E;--s3:#1E2740;
+  --teal:#00FFD1;--teal2:#00C9A7;--violet:#B17FFF;--amber:#FFB547;--coral:#FF6B6B;
+  --text:#F0F4FF;--sub:#8A95B0;--line:rgba(255,255,255,0.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Manrope',sans-serif;min-height:100vh;line-height:1.5}
+.mono{font-family:'Space Mono',monospace}
+a{color:var(--teal)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:.55rem .7rem;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--teal2)}
+button{cursor:pointer;border:1px solid var(--line);background:var(--s3);border-radius:8px;padding:.55rem .9rem;font-weight:600}
+button.primary{background:var(--teal);color:#04110E;border-color:var(--teal)}
+button.ghost{background:transparent}
+button.icon{padding:.2rem .5rem;background:transparent;border:none;color:var(--sub)}
+button.icon:hover{color:var(--coral)}
+.hidden{display:none!important}
+
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:1.5rem}
+.login-card{width:100%;max-width:360px;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:2rem;display:flex;flex-direction:column;gap:.8rem}
+.login-card h1{font-size:1.3rem}
+.login-card p{color:var(--sub);font-size:.85rem}
+.err{color:var(--coral);font-size:.85rem;min-height:1.2em}
+
+/* app */
+header{display:flex;align-items:center;gap:1rem;padding:1rem 2rem;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(8,12,20,.92);backdrop-filter:blur(8px);z-index:5;flex-wrap:wrap}
+.logo{font-family:'Space Mono',monospace;color:var(--teal);font-weight:700;letter-spacing:.15em;text-decoration:none}
+.daynav{display:flex;align-items:center;gap:.4rem;margin-left:auto}
+.daynav input{padding:.4rem .6rem}
+main{max-width:1150px;margin:0 auto;padding:1.5rem 2rem 4rem;display:grid;grid-template-columns:repeat(12,1fr);gap:1.2rem}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:1.3rem}
+.card h2{font-size:.72rem;font-family:'Space Mono',monospace;color:var(--sub);letter-spacing:.14em;text-transform:uppercase;margin-bottom:.9rem;display:flex;justify-content:space-between;align-items:center}
+.c4{grid-column:span 4}.c6{grid-column:span 6}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:860px){.c4,.c6,.c8{grid-column:span 12}main,header{padding-left:1rem;padding-right:1rem}}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+@media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat .n{font-size:1.9rem;font-weight:800}
+.stat .l{font-family:'Space Mono',monospace;font-size:.65rem;color:var(--sub);letter-spacing:.12em;text-transform:uppercase}
+.teal{color:var(--teal)}.violet{color:var(--violet)}.amber{color:var(--amber)}
+
+textarea#journal{width:100%;min-height:260px;resize:vertical;line-height:1.6}
+.saved{font-size:.7rem;color:var(--sub);font-family:'Space Mono',monospace;text-transform:none;letter-spacing:0}
+
+.row{display:flex;gap:.5rem}
+.row input{flex:1;min-width:0}
+ul.list{list-style:none;margin-top:.8rem;display:flex;flex-direction:column;gap:.35rem}
+ul.list li{display:flex;align-items:center;gap:.6rem;padding:.45rem .6rem;background:var(--s2);border-radius:8px}
+ul.list li .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+ul.list li.done .grow{text-decoration:line-through;color:var(--sub)}
+input[type=checkbox]{accent-color:var(--teal);width:16px;height:16px}
+.pill{font-family:'Space Mono',monospace;font-size:.7rem;padding:.1rem .45rem;border-radius:999px;background:var(--s3);white-space:nowrap}
+.empty{color:var(--sub);font-size:.85rem;margin-top:.8rem}
+.hours-form{display:grid;grid-template-columns:1fr 80px auto;gap:.5rem}
+
+/* week */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:.6rem;align-items:end}
+.wday{display:flex;flex-direction:column;align-items:center;gap:.35rem;cursor:pointer;padding:.4rem .2rem;border-radius:10px}
+.wday:hover{background:var(--s2)}
+.wday.sel{outline:1px solid var(--teal2)}
+.bar{width:100%;max-width:46px;height:140px;background:var(--s2);border-radius:6px;display:flex;flex-direction:column-reverse;overflow:hidden}
+.bar div{width:100%}
+.wlbl{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--sub)}
+.wmeta{font-size:.72rem;color:var(--sub);text-align:center;line-height:1.3}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--s3);display:inline-block}
+.dot.on{background:var(--teal)}
+.legend{display:flex;flex-wrap:wrap;gap:.6rem 1rem;margin-top:1rem;font-size:.8rem}
+.legend span i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
+</style>
+</head>
+<body>
+
+<section id="login" class="hidden">
+  <form class="login-card" id="loginForm">
+    <a class="logo" href="./">SKRG</a>
+    <h1>Private area</h1>
+    <p>Sign in to see the daily log.</p>
+    <input type="email" id="email" placeholder="Email" autocomplete="username" required>
+    <input type="password" id="password" placeholder="Password" autocomplete="current-password" required>
+    <button class="primary" type="submit">Sign in</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</section>
+
+<section id="app" class="hidden">
+  <header>
+    <a class="logo" href="./">SKRG</a>
+    <span class="mono" style="color:var(--sub);font-size:.75rem">DAILY</span>
+    <div class="daynav">
+      <button class="ghost" id="prevDay" title="Previous day">←</button>
+      <input type="date" id="day">
+      <button class="ghost" id="nextDay" title="Next day">→</button>
+      <button class="ghost" id="todayBtn">Today</button>
+      <button class="ghost" id="logout">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="card c12">
+      <div class="stats">
+        <div class="stat"><div class="n teal" id="sStreak">0</div><div class="l">Current streak (days)</div></div>
+        <div class="stat"><div class="n" id="sBest">0</div><div class="l">Best streak</div></div>
+        <div class="stat"><div class="n violet" id="sWeekHours">0</div><div class="l">Hours this week</div></div>
+        <div class="stat"><div class="n amber" id="sWeekTasks">0/0</div><div class="l">Tasks done this week</div></div>
+      </div>
+    </div>
+
+    <div class="card c12">
+      <h2><span id="weekTitle">Week</span><span class="saved">click a day to open it</span></h2>
+      <div class="week" id="week"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div class="card c8">
+      <h2><span>Journal · <span id="dayTitle"></span></span><span class="saved" id="savedState"></span></h2>
+      <textarea id="journal" placeholder="What did you do today? What did you learn? What blocked you?"></textarea>
+    </div>
+
+    <div class="card c4">
+      <h2><span>Tasks</span><span class="saved" id="taskCount"></span></h2>
+      <form class="row" id="taskForm">
+        <input id="taskTitle" placeholder="Add a task…" maxlength="200" required>
+        <button class="primary" type="submit">Add</button>
+      </form>
+      <ul class="list" id="tasks"></ul>
+    </div>
+
+    <div class="card c6">
+      <h2><span>Hours</span><span class="saved" id="dayHours"></span></h2>
+      <form class="hours-form" id="hoursForm">
+        <input id="cat" list="cats" placeholder="Category" maxlength="40" required>
+        <input id="hrs" type="number" step="0.25" min="0.25" max="24" placeholder="Hrs" required>
+        <button class="primary" type="submit">Log</button>
+      </form>
+      <datalist id="cats"></datalist>
+      <ul class="list" id="logs"></ul>
+    </div>
+
+    <div class="card c6">
+      <h2><span>This week by category</span></h2>
+      <ul class="list" id="weekCats"></ul>
+    </div>
+  </main>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Public, browser-safe values. Data is protected by row-level security in the database.
+const SUPABASE_URL = 'https://vxyaaivavhrgarqrrvxh.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_BczY_hjHdZ-F8W-UYahPTQ_-l7dFsiC';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const DEFAULT_CATS = ['Coding project','DSA','System design','Job applications','Learning','Pizza Hut shift','Exercise','Driving theory'];
+const PALETTE = ['#00FFD1','#B17FFF','#FFB547','#FF6B6B','#4DA3FF','#7CE38B','#F78FD1','#C9D36A','#8A95B0'];
+const $ = id => document.getElementById(id);
+
+// ---------- dates (local time) ----------
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate()+n); return iso(d); };
+const mondayOf = s => { const d = parse(s); const wd = (d.getDay()+6)%7; d.setDate(d.getDate()-wd); return iso(d); };
+const pretty = s => parse(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+
+let day = iso(new Date());
+let catColors = {};
+const colorFor = c => catColors[c] ||= PALETTE[Object.keys(catColors).length % PALETTE.length];
+
+function el(tag, props = {}, ...kids){
+  const e = document.createElement(tag);
+  Object.assign(e, props);
+  kids.forEach(k => e.append(k));
+  return e;
+}
+function fail(error){ if (error){ console.error(error); alert('Error: ' + error.message); return true; } return false; }
+
+// ---------- auth ----------
+async function boot(){
+  const { data:{ session } } = await sb.auth.getSession();
+  show(!!session);
+  sb.auth.onAuthStateChange((_e, s) => show(!!s));
+}
+let shown = null;
+function show(loggedIn){
+  if (shown === loggedIn) return; shown = loggedIn;
+  $('login').classList.toggle('hidden', loggedIn);
+  $('app').classList.toggle('hidden', !loggedIn);
+  if (loggedIn) setDay(day);
+}
+$('loginForm').onsubmit = async e => {
+  e.preventDefault(); $('loginErr').textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
+  if (error) $('loginErr').textContent = error.message;
+};
+$('logout').onclick = () => sb.auth.signOut();
+
+// ---------- day navigation ----------
+$('day').onchange = e => e.target.value && setDay(e.target.value);
+$('prevDay').onclick = () => setDay(addDays(day,-1));
+$('nextDay').onclick = () => setDay(addDays(day,1));
+$('todayBtn').onclick = () => setDay(iso(new Date()));
+
+async function setDay(d){
+  await flushJournal();
+  day = d; $('day').value = d; $('dayTitle').textContent = pretty(d);
+  await Promise.all([loadJournal(), loadTasks(), loadLogs()]);
+  await refreshSummary();
+}
+
+// ---------- journal (autosave) ----------
+let jTimer = null, jDirty = false;
+async function loadJournal(){
+  const { data, error } = await sb.from('journal_entries').select('body').eq('day', day).maybeSingle();
+  if (fail(error)) return;
+  $('journal').value = data?.body || ''; jDirty = false; $('savedState').textContent = '';
+}
+$('journal').oninput = () => {
+  jDirty = true; $('savedState').textContent = 'editing…';
+  clearTimeout(jTimer); jTimer = setTimeout(flushJournal, 800);
+};
+async function flushJournal(){
+  clearTimeout(jTimer);
+  if (!jDirty) return;
+  jDirty = false;
+  const { error } = await sb.from('journal_entries')
+    .upsert({ day, body: $('journal').value, updated_at: new Date().toISOString() }, { onConflict: 'user_id,day' });
+  if (fail(error)) { jDirty = true; return; }
+  $('savedState').textContent = 'saved ' + new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  refreshSummary();
+}
+window.addEventListener('beforeunload', e => { if (jDirty){ flushJournal(); e.preventDefault(); } });
+
+// ---------- tasks ----------
+async function loadTasks(){
+  const { data, error } = await sb.from('tasks').select('id,title,done').eq('day', day).order('created_at');
+  if (fail(error)) return;
+  const ul = $('tasks'); ul.replaceChildren();
+  data.forEach(t => {
+    const cb = el('input',{type:'checkbox',checked:t.done});
+    cb.onchange = async () => { if (!fail((await sb.from('tasks').update({done:cb.checked}).eq('id',t.id)).error)) { loadTasks(); refreshSummary(); } };
+    const del = el('button',{className:'icon',title:'Delete',textContent:'✕'});
+    del.onclick = async () => { if (!fail((await sb.from('tasks').delete().eq('id',t.id)).error)) { loadTasks(); refreshSummary(); } };
+    ul.append(el('li',{className:t.done?'done':''}, cb, el('span',{className:'grow',textContent:t.title}), del));
+  });
+  if (!data.length) ul.append(el('li',{className:'empty',style:'background:none'},'No tasks for this day.'));
+  $('taskCount').textContent = `${data.filter(t=>t.done).length}/${data.length} done`;
+}
+$('taskForm').onsubmit = async e => {
+  e.preventDefault();
+  const title = $('taskTitle').value.trim(); if (!title) return;
+  if (fail((await sb.from('tasks').insert({ day, title })).error)) return;
+  $('taskTitle').value = ''; loadTasks(); refreshSummary();
+};
+
+// ---------- hours ----------
+async function loadLogs(){
+  const { data, error } = await sb.from('time_logs').select('id,category,hours').eq('day', day).order('created_at');
+  if (fail(error)) return;
+  const ul = $('logs'); ul.replaceChildren();
+  data.forEach(l => {
+    const del = el('button',{className:'icon',title:'Delete',textContent:'✕'});
+    del.onclick = async () => { if (!fail((await sb.from('time_logs').delete().eq('id',l.id)).error)) { loadLogs(); refreshSummary(); } };
+    const sw = el('span',{className:'dot on',style:`background:${colorFor(l.category)}`});
+    ul.append(el('li',{}, sw, el('span',{className:'grow',textContent:l.category}), el('span',{className:'pill',textContent:`${+l.hours}h`}), del));
+  });
+  if (!data.length) ul.append(el('li',{className:'empty',style:'background:none'},'No hours logged for this day.'));
+  $('dayHours').textContent = `${data.reduce((a,l)=>a+ +l.hours,0)}h today`;
+}
+$('hoursForm').onsubmit = async e => {
+  e.preventDefault();
+  const category = $('cat').value.trim(), hours = parseFloat($('hrs').value);
+  if (!category || !(hours > 0)) return;
+  if (fail((await sb.from('time_logs').insert({ day, category, hours })).error)) return;
+  $('hrs').value = ''; loadLogs(); refreshSummary();
+};
+
+// ---------- week + streaks ----------
+async function refreshSummary(){
+  const mon = mondayOf(day), sun = addDays(mon,6), today = iso(new Date());
+  const since = addDays(today, -400);
+  const lo = mon < since ? mon : since, hi = sun > today ? sun : today;
+
+  const [j, t, h] = await Promise.all([
+    sb.from('journal_entries').select('day,body').gte('day',lo).lte('day',hi),
+    sb.from('tasks').select('day,done').gte('day',lo).lte('day',hi),
+    sb.from('time_logs').select('day,category,hours').gte('day',lo).lte('day',hi),
+  ]);
+  if (fail(j.error) || fail(t.error) || fail(h.error)) return;
+
+  // categories for datalist
+  const cats = [...new Set([...h.data.map(x=>x.category), ...DEFAULT_CATS])];
+  $('cats').replaceChildren(...cats.map(c => el('option',{value:c})));
+
+  // active days: journal written, hours logged, or a task completed
+  const active = new Set();
+  j.data.forEach(x => x.body.trim() && active.add(x.day));
+  h.data.forEach(x => active.add(x.day));
+  t.data.forEach(x => x.done && active.add(x.day));
+
+  // current streak: counts back from today (or yesterday if today isn't logged yet)
+  let cur = 0, d = active.has(today) ? today : addDays(today,-1);
+  while (active.has(d)) { cur++; d = addDays(d,-1); }
+  let best = 0, run = 0, prev = null;
+  [...active].sort().forEach(x => { run = (prev && addDays(prev,1) === x) ? run+1 : 1; best = Math.max(best, run); prev = x; });
+  $('sStreak').textContent = cur; $('sBest').textContent = best;
+
+  // week
+  const days = [...Array(7)].map((_,i)=>addDays(mon,i));
+  const inWeek = x => x.day >= mon && x.day <= sun;
+  const wh = h.data.filter(inWeek), wt = t.data.filter(inWeek), wj = j.data.filter(inWeek);
+  const weekHours = wh.reduce((a,x)=>a+ +x.hours,0);
+  $('sWeekHours').textContent = +weekHours.toFixed(2);
+  $('sWeekTasks').textContent = `${wt.filter(x=>x.done).length}/${wt.length}`;
+  $('weekTitle').textContent = `Week of ${pretty(mon)}`;
+
+  const perDay = Object.fromEntries(days.map(x=>[x,{}]));
+  wh.forEach(x => perDay[x.day][x.category] = (perDay[x.day][x.category]||0) + +x.hours);
+  const max = Math.max(8, ...days.map(x => Object.values(perDay[x]).reduce((a,b)=>a+b,0)));
+
+  $('week').replaceChildren(...days.map(x => {
+    const bar = el('div',{className:'bar'});
+    let total = 0;
+    Object.entries(perDay[x]).forEach(([c,v]) => { total += v; bar.append(el('div',{style:`height:${v/max*100}%;background:${colorFor(c)}`,title:`${c}: ${v}h`})); });
+    const td = wt.filter(y=>y.day===x);
+    const wrote = wj.some(y=>y.day===x && y.body.trim());
+    const meta = el('div',{className:'wmeta'}, `${+total.toFixed(2)}h`, el('br'), `${td.filter(y=>y.done).length}/${td.length} tasks`);
+    const flags = el('div',{}, el('span',{className:'dot'+(active.has(x)?' on':''),title:'active day'}), ' ', el('span',{className:'dot'+(wrote?' on':''),title:'journal written',style:wrote?'background:var(--violet)':''}));
+    const lbl = el('div',{className:'wlbl',textContent:parse(x).toLocaleDateString('en-GB',{weekday:'short'})+' '+parse(x).getDate()});
+    const cell = el('div',{className:'wday'+(x===day?' sel':'')}, bar, lbl, meta, flags);
+    cell.onclick = () => setDay(x);
+    return cell;
+  }));
+
+  const byCat = {};
+  wh.forEach(x => byCat[x.category] = (byCat[x.category]||0) + +x.hours);
+  const sorted = Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+  $('legend').replaceChildren(...sorted.map(([c]) => el('span',{}, el('i',{style:`background:${colorFor(c)}`}), c)));
+  $('weekCats').replaceChildren(...(sorted.length ? sorted.map(([c,v]) =>
+    el('li',{}, el('span',{className:'dot on',style:`background:${colorFor(c)}`}), el('span',{className:'grow',textContent:c}),
+      el('span',{className:'pill',textContent:`${+v.toFixed(2)}h · ${Math.round(v/weekHours*100)}%`}))
+  ) : [el('li',{className:'empty',style:'background:none'},'Nothing logged this week yet.')]));
+}
+
+boot();
+</script>
+</body>
+</html>
