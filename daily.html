@@ -2,9 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Daily · SKRG</title>
+<link rel="manifest" href="daily.webmanifest">
+<meta name="theme-color" content="#080C14">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Daily">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -38,7 +46,7 @@ button.icon:hover{color:var(--coral)}
 .err{color:var(--coral);font-size:.85rem;min-height:1.2em}
 
 /* app */
-header{display:flex;align-items:center;gap:1rem;padding:1rem 2rem;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(8,12,20,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:5;flex-wrap:wrap}
+header{display:flex;align-items:center;gap:1rem;padding:calc(1rem + env(safe-area-inset-top)) 2rem 1rem;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(8,12,20,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:5;flex-wrap:wrap}
 .logo{font-family:'Space Mono',monospace;color:var(--teal);font-weight:700;letter-spacing:.15em;text-decoration:none}
 .daynav{display:flex;align-items:center;gap:.4rem;margin-left:auto;flex-wrap:wrap}
 .daynav input{padding:.4rem .6rem}
@@ -135,6 +143,7 @@ button.pri{font-family:'Space Mono',monospace;font-size:.65rem;padding:.1rem .5r
       <input type="date" id="day">
       <button class="ghost" id="nextDay" title="Next day">→</button>
       <button class="ghost" id="todayBtn">Today</button>
+      <button class="primary hidden" id="installBtn" title="Install as an app">⬇ Install app</button>
       <button class="ghost" id="logout">Sign out</button>
     </div>
   </header>
@@ -478,6 +487,29 @@ async function refreshSummary(){
 }
 
 boot();
+
+// ---------- installable app (PWA) ----------
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(console.error));
+}
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); installPrompt = e; $('installBtn').classList.remove('hidden');
+});
+$('installBtn').onclick = async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt(); await installPrompt.userChoice;
+  installPrompt = null; $('installBtn').classList.add('hidden');
+};
+window.addEventListener('appinstalled', () => $('installBtn').classList.add('hidden'));
+// refresh "today" when the app comes back to the foreground on a new day
+let lastToday = iso(new Date());
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !shown) return;
+  const now = iso(new Date());
+  if (now !== lastToday) { const wasToday = day === lastToday; lastToday = now; if (wasToday) setDay(now); }
+  else setDay(day);
+});
 </script>
 </body>
 </html>
