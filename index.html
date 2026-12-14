@@ -606,12 +606,22 @@ nav{background:rgba(8,80,65,0.94)!important;border-bottom:1px solid rgba(255,255
 .chip:hover{animation-play-state:paused;transform:rotate(0) scale(1.08)}
 @keyframes drift{0%,100%{transform:translate(0,0) rotate(var(--r))}50%{transform:translate(6px,-14px) rotate(calc(var(--r)*-1))}}
 @media (prefers-reduced-motion: reduce){.chip{animation:none}}
-section:nth-of-type(even){background:var(--s2)}
 @media(max-width:900px){
   .hero{grid-template-columns:1fr;min-height:auto}
   .hero-left{padding:100px 1.5rem 1rem}
   .hero-visual{order:2;min-height:340px;margin:0 1rem 2rem}
 }
+
+/* ═══ wooden workbench background ═══ */
+body{background:#2E1C10 url('assets/wood.jpg') center/cover fixed!important}
+body::after{display:none!important}
+.hero{background:radial-gradient(ellipse 70% 60% at 85% 30%,rgba(255,255,255,.08),transparent 60%),linear-gradient(135deg,rgba(15,110,86,.94) 0%,rgba(8,80,65,.96) 100%)!important;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+section{max-width:1240px;margin:2.6rem auto!important;border:none!important;border-radius:22px;
+  background:rgba(251,248,242,.95)!important;box-shadow:0 18px 50px rgba(20,10,0,.35),0 0 0 1px rgba(255,255,255,.4) inset}
+footer{border-top:none!important;background:rgba(30,18,10,.55);backdrop-filter:blur(4px)}
+footer p{color:#F3E6D3!important}
+footer a{color:#FAC775}
+@media(max-width:900px){section{margin:1.4rem .75rem!important;border-radius:16px}}
 </style>
 </head>
 <body>
@@ -917,7 +927,7 @@ section:nth-of-type(even){background:var(--s2)}
 
 <footer>
   <p>SAI KIRAN REDDY GADE &nbsp;·&nbsp; BACKEND ENGINEER</p>
-  <p>© 2026</p>
+  <p>© 2026 &nbsp;·&nbsp; Background photo: <a href="https://unsplash.com/@keithmisner" target="_blank" rel="noopener">Keith Misner / Unsplash</a></p>
 </footer>
 
 <script>
